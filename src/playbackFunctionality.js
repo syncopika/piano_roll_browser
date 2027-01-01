@@ -685,7 +685,12 @@ function scheduler(pianoRoll, allInstruments){
     }
     updateRipplesVisualizer(pianoRoll, visualizerNotes);
   }
-    
+  
+  let notes3d = [];
+  if(pianoRoll.selectedVisualizer === '3d' && pianoRoll.visualizer3dScene){
+    notes3d = Array.from(pianoRoll.visualizer3dScene.children).filter(x => x.type === 'note');
+  }
+  
   for(const i in instrumentsToPlay){
     const currInstNotes = allNotesPerInstrument[i];
     if(currInstNotes === undefined){
@@ -708,6 +713,13 @@ function scheduler(pianoRoll, allInstruments){
       //console.log(`instrument: ${instrumentsToPlay[i].name}; note: ${document.getElementById(otherParams.block.id).parentNode.id}; starting@ ${startTime} and ending@ ${endTime}; duration: ${duration}; start offset: ${startTimeOffset}`);
       // TODO: note start time drift is still a problem I need to solve and am currently using a cheap solution where 
       // I just make sure all notes in a chord start at the same time based on the first note in the chord.
+      
+      // for 3d visualizer because we want to set the x-axis position of each note on each frame based on 
+      // the current time, the start time of the note and the desired x-position to indicate note playback
+      if(pianoRoll.selectedVisualizer === '3d' && pianoRoll.visualizer3dScene){
+        const note3d = notes3d.find(n => n.name === otherParams.block.id);
+        note3d.startTime = startTime;
+      }
             
       // log the time the last note will play
       pianoRoll.lastTime = Math.max(pianoRoll.lastTime, (thisTime + startTimeOffset));
