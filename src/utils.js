@@ -522,7 +522,7 @@ function processData(data){
         document.getElementById(noteContainerId).appendChild(newNote);
 
         const colHeader = document.getElementById(noteContainerId.substring(noteContainerId.indexOf("col")));
-        colHeader.setAttribute("data-num-notes", parseInt(colHeader.dataset.numNotes + 1));            
+        colHeader.setAttribute("data-num-notes", parseInt(colHeader.dataset.numNotes) + 1);
       });
     }
     newInstrument.notes = readInNotes(newInstrument, pianoRoll);
