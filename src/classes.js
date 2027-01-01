@@ -33,8 +33,9 @@ function PianoRoll(){
   this.instrumentPresets = {};         // a dictionary to keep track of imported instrument presets
   this.noiseBuffer;                    // for percussion
     
-  // stuff needed for 2d visualizers
   this.selectedVizualizer = null;
+  
+  // stuff needed for 2d visualizers
   this.analyserNode = null; // for waveform visualization
   this.visualizerCanvas = null;
   this.visualizerOffscreenCanvas = null;

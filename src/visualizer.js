@@ -170,11 +170,17 @@ function buildVisualizer3D(gridDivId, pianoRollObject, allInstruments=true){
   scene.add(camera);
   camera.position.set(0, 0, 60);
   
+  /*
   const spotLight = new THREE.SpotLight(0xffffff);
   spotLight.position.set(0, 50, 0);
   spotLight.shadow.mapSize.width = 1024;
   spotLight.shadow.mapSize.height = 1024;
   scene.add(spotLight);
+  */
+  
+  const hemiLight = new THREE.HemisphereLight(0xffffff);
+  hemiLight.position.set(0, 0, 0);
+  scene.add(hemiLight);
   
   pianoRollObject.visualizer3dScene = scene;
   pianoRollObject.visualizer3dCamera = camera;
@@ -209,7 +215,7 @@ function populateVisualizer3dScene(pianoRollObject, scene, allInstruments){
     ]
   */
   
-  function createNote(length, height, depth, color='#aaff00'){
+  function createNote3d(length, height, depth, color='#aaff00'){
     const boxGeometry = new THREE.BoxGeometry(length, height, depth);
     const boxMaterial = new THREE.MeshStandardMaterial({color});
     const box = new THREE.Mesh(boxGeometry, boxMaterial);
@@ -246,8 +252,16 @@ function populateVisualizer3dScene(pianoRollObject, scene, allInstruments){
     instruments = [pianoRoll.currentInstrument];
   }
   
+  const startX = getLeftmostScreenEdgeIn3dSpace(pianoRollObject) + 1; // +1 for a little buffer room
+  
+  /* debug marker for startX position
+  const debugMarker = createNote3d(1, 30, 1);
+  scene.add(debugMarker);
+  debugMarker.translateY(15);
+  debugMarker.position.x = startX;
+  */
+  
   instruments.forEach(inst => {
-    const startX = getLeftmostScreenEdgeIn3dSpace(pianoRollObject) + 1; // +1 for a little buffer room
     const noteColor = inst.noteColorStart;
     inst.notes.forEach(noteGroup => {
       // each note in this note group should belong to the same column
@@ -259,9 +273,12 @@ function populateVisualizer3dScene(pianoRollObject, scene, allInstruments){
         const yPos = note.freq / 100; // TODO: this looks ok too but can we figure out a more sensible/consistent/less-arbitrary way to adjust yPos?
         const zPos = startZ;
         
-        const newNote = createNote(length, height, depth, noteColor);
+        const newNote = createNote3d(length, height, depth, noteColor);
         newNote.type = 'note';
-        newNote.name = document.getElementById(note.block.id).parentNode.id;
+        newNote.xPosToPlay = startX;
+        newNote.name = note.block.id;
+        newNote.colHeader = document.getElementById(note.block.id).parentNode.id;
+        
         scene.add(newNote);
         
         newNote.position.set(xPos, yPos, zPos);
@@ -275,19 +292,22 @@ function visualizer3dAnimationLoop(pianoRollObject){
   // render/update the 3d scene
   const scene = pianoRollObject.visualizer3dScene;
   const camera = pianoRollObject.visualizer3dCamera;
-  
-  // move the notes based on the set tempo.
-  // we convert to bpm so that when we interpolate, we get a proportional increase in deltaX
-  // when tempo increases instead of inverse if we use milliseconds per note.
-  const tempo = pianoRollObject.currentTempo;
-  const bpm = 30000 / tempo; // see changeTempo() in domModification.js
-  
-  // for now, try this. if -0.05 seems acceptable for a tempo of 250 ms (bpm 120), let's try interpolating
-  const deltaX = -0.05 * bpm / 120;
+  const currTime = pianoRollObject.audioContext.currentTime;
   
   scene.children.forEach(child => {
     if(child.type && child.type === 'note'){
-      child.translateX(deltaX);
+      if(!child.startTime) return;
+      
+      const noteStartTime = child.startTime;
+      const delta = noteStartTime - currTime;
+      const velocity = 5.0; // unit per second - TODO: make this based on bpm? does this value matter at all? :thinking:
+      child.position.x = child.xPosToPlay + (delta * velocity);
+      
+      /* helpful for debugging
+      if(child.name === 'Bb3col_96'){
+        child.material.color = new THREE.Color('#000');
+        console.log(`cube name: ${child.name}, dest x pos: ${child.xPosToPlay}, x position: ${child.position.x}, note start time: ${noteStartTime}, currTime: ${currTime}`);
+      }*/
     }
   });
   
