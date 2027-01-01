@@ -254,7 +254,7 @@ function populateVisualizer3dScene(pianoRollObject, scene, allInstruments){
   
   const startX = getLeftmostScreenEdgeIn3dSpace(pianoRollObject) + 1; // +1 for a little buffer room
   
-  /* debug marker for startX
+  /* debug marker for startX position
   const debugMarker = createNote3d(1, 30, 1);
   scene.add(debugMarker);
   debugMarker.translateY(15);
@@ -275,10 +275,9 @@ function populateVisualizer3dScene(pianoRollObject, scene, allInstruments){
         
         const newNote = createNote3d(length, height, depth, noteColor);
         newNote.type = 'note';
-        
         newNote.xPosToPlay = startX;
-        
         newNote.name = note.block.id;
+        newNote.colHeader = document.getElementById(note.block.id).parentNode.id;
         
         scene.add(newNote);
         
@@ -293,17 +292,8 @@ function visualizer3dAnimationLoop(pianoRollObject){
   // render/update the 3d scene
   const scene = pianoRollObject.visualizer3dScene;
   const camera = pianoRollObject.visualizer3dCamera;
-  
-  // move the notes based on the set tempo.
-  // we convert to bpm so that when we interpolate, we get a proportional increase in deltaX
-  // when tempo increases instead of inverse if we use milliseconds per note.
-  const tempo = pianoRollObject.currentTempo;
-  const bpm = 30000 / tempo; // see changeTempo() in domModification.js
-  
-  // for now, try this. if -0.05 seems acceptable for a tempo of 250 ms (bpm 120), let's try interpolating
-  const deltaX = -0.05 * bpm / 120;
-  
   const currTime = pianoRollObject.audioContext.currentTime;
+  
   scene.children.forEach(child => {
     if(child.type && child.type === 'note'){
       if(!child.startTime) return;

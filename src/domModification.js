@@ -117,7 +117,7 @@ function placeNoteAtPosition(note, pianoRollObject, evt){
     const container = note.parentNode;
     if(container){
       const colHeader = document.getElementById(container.id.substring(container.id.indexOf("col")));
-      colHeader.setAttribute("data-num-notes", parseInt(colHeader.dataset.numNotes - 1));
+      colHeader.setAttribute("data-num-notes", parseInt(colHeader.dataset.numNotes) - 1);
     }
         
     note.style.left = (posToPlace - 8) + "px"; // TODO: why is there 8px of extra padding showing up somewhere? this works but not sure why/where it's coming from :(
@@ -125,7 +125,7 @@ function placeNoteAtPosition(note, pianoRollObject, evt){
     targetContainer.appendChild(note);
         
     const newColHeader = document.getElementById(targetContainer.id.substring(targetContainer.id.indexOf("col")));
-    newColHeader.setAttribute("data-num-notes", parseInt(newColHeader.dataset.numNotes + 1));
+    newColHeader.setAttribute("data-num-notes", parseInt(newColHeader.dataset.numNotes) + 1);
         
     return note;
   }
@@ -576,7 +576,7 @@ const onendFunc = function(colHeaderId, lastColId, pianoRollObject){
       // TODO: this isn't great atm but does provide some visual indication (albeit a bit inaccurate) about where things are
       if(pianoRollObject.selectedVisualizer === '3d' && pianoRollObject.visualizer3dScene){
         for(const child of pianoRollObject.visualizer3dScene.children){
-          if(child.name.includes(colHeaderId)){
+          if(child.colHeader?.endsWith(colHeaderId)){
             child.material.wireframe = true;
             break;
           }

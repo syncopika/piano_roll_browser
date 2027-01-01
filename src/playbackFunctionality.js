@@ -714,7 +714,7 @@ function scheduler(pianoRoll, allInstruments){
       // TODO: note start time drift is still a problem I need to solve and am currently using a cheap solution where 
       // I just make sure all notes in a chord start at the same time based on the first note in the chord.
       
-      // for 3d visualizer because we want to set the x-axis position of each note on each frame based on 
+      // for 3d visualizer: we want to set the x-axis position of each note on each frame based on 
       // the current time, the start time of the note and the desired x-position to indicate note playback
       if(pianoRoll.selectedVisualizer === '3d' && pianoRoll.visualizer3dScene){
         const note3d = notes3d.find(n => n.name === otherParams.block.id);
